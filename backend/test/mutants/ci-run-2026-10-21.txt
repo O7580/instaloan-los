@@ -1,0 +1,34 @@
+# Local CI runs of .github/workflows/backend-ci.yml (no git remote, so not run on GitHub)
+
+## Run 1: the real tree — 2026-10-21 15:16 — node v22.16.0
+$ npm ci  → exit 0
+added 97 packages, and audited 98 packages in 2s
+$ npm run typecheck  → exit 0
+$ npm test  → exit 0
+ok 1 - income one rupee below the minimum is rejected
+ok 2 - income exactly at the minimum passes (boundary)
+ok 3 - income well above the minimum passes
+ok 4 - zero income is rejected
+# pass 4
+# fail 0
+$ npm run test:mutants  → exit 0
+✓ KILLED   test/mutants/BROKEN-income-rule.ts (caught by: income exactly at the minimum passes (boundary))
+Mutants: 1 killed · 0 survived or errored
+JOB PASSED
+workflow exit 0
+
+## Run 2: control — boundary test deleted, mutant should now survive and CI go red — 2026-10-21 15:16 — node v22.16.0
+$ npm ci  → exit 0
+added 97 packages, and audited 98 packages in 2s
+$ npm run typecheck  → exit 0
+$ npm test  → exit 0
+ok 1 - income one rupee below the minimum is rejected
+ok 2 - income well above the minimum passes
+ok 3 - zero income is rejected
+# pass 3
+# fail 0
+$ npm run test:mutants  → exit 1
+✗ SURVIVED test/mutants/BROKEN-income-rule.ts (suite passed against the mutant)
+Mutants: 0 killed · 1 survived or errored
+JOB FAILED at: npm run test:mutants (later steps skipped, as GitHub Actions would)
+workflow exit 1

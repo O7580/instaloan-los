@@ -1,0 +1,69 @@
+// Prisma schema for the Loan Origination System.
+// SQLite keeps the project runnable with zero external services.
+// Enums are modelled as strings (SQLite has no native enum support);
+// the allowed values live in src/constants.ts.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model LoanApplication {
+  id                    String   @id @default(uuid())
+
+  // Applicant details
+  fullName              String
+  dateOfBirth           String
+  mobile                String
+  email                 String
+  pan                   String
+  aadhaarLast4          String?
+  employmentType        String   // SALARIED | SELF_EMPLOYED
+  employerName          String?
+  monthlyIncome         Float
+  requestedAmount       Float
+  requestedTenureMonths Int
+
+  // Journey state
+  status                String   @default("INITIATED")
+  rejectionReason       String?
+
+  // BRE / underwriting output
+  creditScore           Int?
+  riskCategory          String?  // LOW | MEDIUM | HIGH
+
+  // Offer
+  offerAmount           Float?
+  offerTenureMonths     Int?
+  offerInterestRate     Float?
+  offerEmi              Float?
+  offerAccepted         Boolean  @default(false)
+
+  // Disbursement
+  disbursalUtr          String?
+
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  auditLogs             AuditLog[]
+}
+
+// Immutable trail of every vendor call / decision — the backbone of a
+// real LOS for compliance and debugging.
+model AuditLog {
+  id            String   @id @default(uuid())
+  applicationId String
+  application   LoanApplication @relation(fields: [applicationId], references: [id])
+
+  stage         String   // ELIGIBILITY, EMPLOYMENT, KYC, ...
+  vendor        String?  // Posidex, Karza, Hunter, Razorpay, ...
+  status        String   // PASS | FAIL | INFO
+  message       String?
+  payload       String?  // JSON string of the vendor response
+
+  createdAt     DateTime @default(now())
+}
